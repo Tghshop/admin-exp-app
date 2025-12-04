@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:json-logger="http://www.mulesoft.org/schema/mule/json-logger"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/json-logger http://www.mulesoft.org/schema/mule/json-logger/current/mule-json-logger.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<sub-flow name="get-transit-records-sub-flow" doc:id="f47cc05f-aafc-4a09-b64e-98a7aab961a3" >
+		<json-logger:logger doc:name="log-get-transit-records-sub-flow-start" doc:id="ad77ec7d-97b1-48aa-b171-863982712c23" config-ref="json-logger-config" message='#["-----------" ++ upper("log-get-transit-records-sub-flow-start") ++ "----------"]' />
+		<ee:transform doc:name="prepare-get-transits-request-variable" doc:id="b5be73c9-7feb-4492-995c-8e68e72290a9" >
+			<ee:message />
+			<ee:variables >
+				<ee:set-variable variableName="req" ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"method": "GET",
+	"path": "/transit"
+}]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<flow-ref doc:name="fetch-transit-records" doc:id="58eeb99b-b418-49dc-bd8e-1f05325e80a1" name="admin-process-api-sub-flow" />
+		<ee:transform doc:name="convert-payload-to-json" doc:id="286aeca5-19e8-4d1f-bb0c-715777d247f7">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<json-logger:logger doc:name="log-get-transit-records-sub-flow-end" doc:id="d5326d99-1f56-49ba-bd53-1d16b488268d" config-ref="json-logger-config" message='#["-----------" ++ upper("log-get-transit-records-sub-flow-end") ++ "----------"]' tracePoint="END"/>
+	</sub-flow>
+	<sub-flow name="post-transit-records-sub-flow" doc:id="e5db1d62-f27c-48a8-b2a6-7dff322a51e6" >
+		<json-logger:logger doc:name="log-post-transit-record-sub-flow-start" doc:id="8208e81b-8983-4abc-a7c5-82c148bcc501" config-ref="json-logger-config" message='#["-----------" ++ upper("log-post-transit-record-sub-flow-start") ++ "----------"]' />
+		<ee:transform doc:name="prepare-post-transits-request-variable" doc:id="aca0ff91-fc06-4301-91bc-a0f623a3a244" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+vars.requestParams.payload]]></ee:set-payload>
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="req" ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"method": "POST",
+	"path": "/transit"
+}]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<flow-ref doc:name="post-transit-record" doc:id="79ad9343-4ac7-4502-92d8-1687d2841f44" name="admin-process-api-sub-flow" />
+		<ee:transform doc:name="convert-payload-to-json" doc:id="e0ec86f0-8d85-443e-bea6-181fa3c675a2">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<json-logger:logger doc:name="log-post-transit-record-sub-flow-end" doc:id="03a98c10-457d-4ca6-84e1-65ace750997b" config-ref="json-logger-config" message='#["-----------" ++ upper("log-post-transit-record-sub-flow-end") ++ "----------"]' tracePoint="END"/>
+	</sub-flow>
+	<sub-flow name="patch-transit-records-sub-flow" doc:id="44d7bae3-c2a4-49cf-b25e-6e141c969135" >
+		<json-logger:logger doc:name="log-patch-transit-record-sub-flow-start" doc:id="6ad84389-e720-4e82-b376-d1552afb6982" config-ref="json-logger-config" message='#["-----------" ++ upper("log-patch-transit-record-sub-flow-start") ++ "----------"]' />
+		<ee:transform doc:name="prepare-put-transits-request-variable" doc:id="73ebeb08-87de-48e6-a55e-9a1316d52939" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+vars.requestParams.payload]]></ee:set-payload>
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="req" ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"method": "PATCH",
+	"path": "/transit/" ++ vars.requestParams.uriParams.transitId as String default ""
+}]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<flow-ref doc:name="patch-transit-record" doc:id="bb03c8c0-3254-48ad-9369-6e262d511718" name="admin-process-api-sub-flow" />
+		<ee:transform doc:name="convert-payload-to-json" doc:id="3fc89ca2-a4c5-4d54-a5e3-e65d8159ed1a">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<json-logger:logger doc:name="log-patch-transit-record-sub-flow-end" doc:id="58aca24e-87a7-44fa-af20-a2aef6c154ef" config-ref="json-logger-config" message='#["-----------" ++ upper("log-patch-transit-record-sub-flow-end") ++ "----------"]' tracePoint="END"/>
+	</sub-flow>
+</mule>

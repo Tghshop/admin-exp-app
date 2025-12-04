@@ -1,0 +1,5 @@
+http-requester:
+  proc-admin-api:
+    client_secret: "![Ly/UMLvBFZT+RiM9Fn0YSHQIxsuUSHGVm+JiaidYUTRoyEudrcJYQww7Vq7BsecR]"
+  proc-order-api:
+    client_secret: "![nKir7H1GHu09DWD3ephI/yMNO071Qjruj8Qm9omPc0Dn1TquL8JHBcE/mZX7ZvSB]"

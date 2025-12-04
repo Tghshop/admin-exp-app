@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:json-logger="http://www.mulesoft.org/schema/mule/json-logger"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/json-logger http://www.mulesoft.org/schema/mule/json-logger/current/mule-json-logger.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<sub-flow name="utils-sub-flow" doc:id="6a4f97cf-268e-47bc-8246-c29c1107f3e0" >
+		<json-logger:logger doc:name="log-set-request-params-sub-flow-start" doc:id="0cc68313-0f26-4cc3-ad12-a372c89bc598" config-ref="json-logger-config" message='#["-----" ++ upper("log-set-request-params-sub-flow-start") ++ "-----"]' />
+		<ee:transform doc:name="set-request-params" doc:id="f09b4e39-c9f1-407a-84ae-844c1180eb26" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	payload: payload,
+    headers: (attributes.headers as Object default {}),
+    queryParams:attributes.queryParams as Object default {},
+    uriParams:attributes.uriParams as Object default {}
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<json-logger:logger doc:name="log-set-request-params-sub-flow-start1" doc:id="988b5629-2eca-4b04-96fc-37e671db91b9" config-ref="json-logger-config" message='#["-----" ++ upper("log-set-request-params-sub-flow-start") ++ "-----"]' />
+	</sub-flow>
+</mule>

@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:secure-properties="http://www.mulesoft.org/schema/mule/secure-properties"
+	xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns:json-logger="http://www.mulesoft.org/schema/mule/json-logger" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd 
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd 
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/json-logger http://www.mulesoft.org/schema/mule/json-logger/current/mule-json-logger.xsd
+http://www.mulesoft.org/schema/mule/secure-properties http://www.mulesoft.org/schema/mule/secure-properties/current/mule-secure-properties.xsd">
+	<configuration doc:name="Configuration" doc:id="20fe8ec6-6022-4afa-a5c4-d80513085696" defaultErrorHandler-ref="global-error-handler" />
+	<configuration-properties doc:name="Configuration properties" doc:id="afae0639-a46f-428a-a331-23e7d9ecf111" file="properties/${mule.env}-properties.yaml" />
+	<secure-properties:config name="secure-properties-config" doc:name="Secure Properties Config" doc:id="d2e445ac-e50e-4e3c-9443-b2defb0a487e" file="properties/${mule.env}-secure-properties.yaml" key="${mule.key}" />
+	<error-handler name="global-error-handler" doc:id="62de5e03-fe80-4fb7-aa73-2927747b843d" >
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="f8f81b01-d0ee-4e99-89a0-6076c5ee06a5" type="ANY">
+			<ee:transform doc:name="error-payload-to-json" doc:id="8a57bb0f-d1e8-4ef8-9d89-8646a0b28637" >
+				<ee:message >
+					<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"errorCode":"500",
+	"errorMessage": error.description,
+	"errorPayloadContent": error.errorMessage.payload,
+	"correlationId": correlationId,
+	"status": "ERROR"
+}]]></ee:set-payload>
+				</ee:message>
+				<ee:variables >
+					<ee:set-variable variableName="httpStatus" ><![CDATA[500]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+			<json-logger:logger doc:name="global-error-logger" doc:id="7c6898d0-7fe4-4ef6-854d-d514b552db3a" message='#["-----" ++ upper("global-error-logger") ++ "-----"]' tracePoint="EXCEPTION" priority="ERROR" config-ref="json-logger-config">
+				<json-logger:content ><![CDATA[#[output application/json
+---
+payload]]]></json-logger:content>
+			</json-logger:logger>
+		</on-error-propagate>
+	</error-handler>
+	<error-handler name="interface-error-handler" doc:id="ec145194-dfc8-48b5-b67a-21a1a6b26750" >
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="8acdad2c-3fc6-4404-8355-cef32648f850" type="APIKIT:BAD_REQUEST" >
+			<ee:transform doc:name="error-payload-to-json" doc:id="15e56b34-a39c-431e-b82c-cc0c95e865ef" >
+				<ee:message >
+					<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "errorCode":"400",
+  "errorMessage":error.description,
+  "errorPayloadContent": error.errorMessage.payload,
+  "correlationId": correlationId,
+  "status": "ERROR"
+}]]></ee:set-payload>
+				</ee:message>
+				<ee:variables >
+					<ee:set-variable variableName="httpStatus" ><![CDATA[400]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+			<json-logger:logger doc:name="error-logger" doc:id="2f99f4bc-3417-4316-9edf-900071bb59ed" config-ref="json-logger-config" message='#["-----" ++ upper("apikit-error-logger") ++ "-----"]' tracePoint="EXCEPTION" priority="ERROR">
+				<json-logger:content ><![CDATA[#[output application/json
+---
+payload]]]></json-logger:content>
+			</json-logger:logger>
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="aba1eeed-e09d-48e5-adc7-328c447e5490" type="APIKIT:NOT_FOUND" >
+			<ee:transform doc:name="error-payload-to-json" doc:id="a482185f-a996-41a3-acf4-3af9058131f1" >
+				<ee:message >
+					<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "errorCode":"404",
+  "errorMessage":error.description,
+  "errorPayloadContent": error.errorMessage.payload,
+  "correlationId": correlationId,
+  "status": "ERROR"
+ }]]></ee:set-payload>
+				</ee:message>
+				<ee:variables >
+					<ee:set-variable variableName="httpStatus" ><![CDATA[404]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+			<json-logger:logger doc:name="error-logger" doc:id="cd1a55fb-86c3-48af-86cd-c418056b160a" config-ref="json-logger-config" message='#["-----" ++ upper("apikit-error-logger") ++ "-----"]' tracePoint="EXCEPTION" priority="ERROR">
+				<json-logger:content ><![CDATA[#[output application/json
+---
+payload]]]></json-logger:content>
+			</json-logger:logger>
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="43301305-3a0e-4ba0-a368-aa6d86496bde" type="APIKIT:METHOD_NOT_ALLOWED" >
+			<ee:transform doc:name="error-payload-to-json" doc:id="3f65e2f1-43be-49c7-9667-26329d1a48d4" >
+				<ee:message >
+					<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "errorCode":"405",
+  "errorMessage":error.description,
+  "errorPayloadContent": error.errorMessage.payload,
+  "correlationId": correlationId,
+  "status": "ERROR"
+}]]></ee:set-payload>
+				</ee:message>
+				<ee:variables >
+					<ee:set-variable variableName="httpStatus" ><![CDATA[405]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+			<json-logger:logger doc:name="error-logger" doc:id="c79fab68-c67e-45e0-b141-85971321470c" config-ref="json-logger-config" message='#["-----" ++ upper("apikit-error-logger") ++ "-----"]' tracePoint="EXCEPTION" priority="ERROR" >
+				<json-logger:content ><![CDATA[#[output application/json
+---
+payload]]]></json-logger:content>
+			</json-logger:logger>
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="47efd752-eefe-4f3f-90a1-494c462d475d" type="APIKIT:NOT_ACCEPTABLE" >
+			<ee:transform doc:name="error-payload-to-json" doc:id="c6b28d81-5ad5-4938-9fc6-1043cd7fb3ba" >
+				<ee:message >
+					<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "errorCode":"406",
+  "errorMessage":error.description,
+  "errorPayloadContent": error.errorMessage.payload,
+  "correlationId": correlationId,
+  "status": "ERROR"
+}]]></ee:set-payload>
+				</ee:message>
+				<ee:variables >
+					<ee:set-variable variableName="httpStatus" ><![CDATA[406]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+			<json-logger:logger doc:name="error-logger" doc:id="71519fb1-4a0c-4b02-91a8-bbf86a3b80c3" config-ref="json-logger-config" message='#["-----" ++ upper("apikit-error-logger") ++ "-----"]' tracePoint="EXCEPTION" priority="ERROR" >
+				<json-logger:content ><![CDATA[#[output application/json
+---
+payload]]]></json-logger:content>
+			</json-logger:logger>
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="823e0236-a761-4aac-b7ca-0f93a6893f86" type="APIKIT:UNSUPPORTED_MEDIA_TYPE" >
+			<ee:transform doc:name="error-payload-to-json" doc:id="1d9c745e-8d5f-4f78-a371-8fc5e3d3e872" >
+				<ee:message >
+					<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "errorCode":"415",
+  "errorMessage":error.description,
+  "errorPayloadContent": error.errorMessage.payload,
+  "correlationId":correlationId,
+  "status": "ERROR"
+}]]></ee:set-payload>
+				</ee:message>
+				<ee:variables >
+					<ee:set-variable variableName="httpStatus" ><![CDATA[415]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+			<json-logger:logger doc:name="error-logger" doc:id="6a9e6a83-0ae1-4d79-8467-f2f1ab6cab27" config-ref="json-logger-config" message='#["-----" ++ upper("apikit-error-logger") ++ "-----"]' tracePoint="EXCEPTION" priority="ERROR" >
+				<json-logger:content ><![CDATA[#[output application/json
+---
+payload]]]></json-logger:content>
+			</json-logger:logger>
+		
+</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="a4a173fe-49a4-4668-a529-1ef737a34b0f" type="APIKIT:NOT_IMPLEMENTED" >
+			<ee:transform doc:name="error-payload-to-json" doc:id="0dd99879-a0c2-41de-9d67-c3ae4baa52bf" >
+				<ee:message >
+					<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "errorCode":"501",
+  "errorMessage":error.description,
+  "errorPayloadContent": error.errorMessage.payload,
+  "correlationId":correlationId,
+  "status": "ERROR"
+}]]></ee:set-payload>
+				</ee:message>
+				<ee:variables >
+					<ee:set-variable variableName="httpStatus" ><![CDATA[501]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+			<json-logger:logger doc:name="error-logger" doc:id="ec2b3ed1-33e9-4815-8df0-d0fa1d634cb5" config-ref="json-logger-config" message='#["-----" ++ upper("apikit-error-logger") ++ "-----"]' tracePoint="EXCEPTION" priority="ERROR" >
+				<json-logger:content ><![CDATA[#[output application/json
+---
+payload]]]></json-logger:content>
+			</json-logger:logger>
+		</on-error-propagate>
+	</error-handler>
+	
+	    <http:listener-config name="admin-exp-api-httpListenerConfig">
+        <http:listener-connection host="0.0.0.0" port="${http-listener.port}" readTimeout="${http-listener.read-timeout}" connectionIdleTimeout="${http-listener.connection-idle-timeout}"/>
+    </http:listener-config>
+    <apikit:config name="admin-exp-api-config" api="resource::635159a8-be44-4ed5-a886-bb461c9661c6:admin-exp-api:1.0.0:raml:zip:admin-exp-api.raml" outboundHeadersMapName="outboundHeaders" httpStatusVarName="httpStatus" />
+		<http:request-config name="proc-order-http-request-configuration" doc:name="HTTP Request configuration" doc:id="1a57bf04-dc0d-4d7e-801c-bb0d8b899671" basePath="${http-requester.proc-order-api.base-path}" >
+		<http:request-connection host="${http-requester.proc-order-api.host}" port="${http-requester.proc-order-api.port}" connectionIdleTimeout="${http-requester.proc-order-api.timeout}" protocol="HTTPS"/>
+	</http:request-config>
+	<http:request-config name="proc-admin-http-request-configuration" doc:name="HTTP Request configuration" doc:id="bad671ad-6510-4950-a397-6ef3d69cac65" basePath="${http-requester.proc-admin-api.base-path}">
+		<http:request-connection host="${http-requester.proc-admin-api.host}" port="${http-requester.proc-admin-api.port}" connectionIdleTimeout="${http-requester.proc-admin-api.timeout}" protocol="HTTPS"/>
+	</http:request-config>
+	<json-logger:config name="json-logger-config" doc:name="JSON Logger Config" doc:id="8d70abf8-ae9f-40e4-b8b9-ba5eb1e06d9b" applicationName="${app.name}" applicationVersion="${app.version}" environment="${mule.env}" />
+	
+	</mule>

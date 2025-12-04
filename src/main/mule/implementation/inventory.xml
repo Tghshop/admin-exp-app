@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:json-logger="http://www.mulesoft.org/schema/mule/json-logger"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/json-logger http://www.mulesoft.org/schema/mule/json-logger/current/mule-json-logger.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<sub-flow name="get-inventory-records-sub-flow" doc:id="addf065f-bd58-4034-baa2-0b2d52f0c46c" >
+		<json-logger:logger doc:name="log-get-inventory-records-sub-flow-start" doc:id="13a21096-d59d-45d7-bb0f-cfb04753aa11" config-ref="json-logger-config" message='#["-----------" ++ upper("log-get-inventory-records-sub-flow-start") ++ "----------"]'/>
+		<ee:transform doc:name="prepare-get-inventory-request-variable" doc:id="cca6086c-ae7d-4528-b27d-af46d369a597" >
+			<ee:message >
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="req" ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"method": "GET",
+	"path": "/inventory"
+}]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<flow-ref doc:name="fetch-inventory-records" doc:id="d8a11f76-85a0-4876-a54c-14ed0c8bde83" name="admin-process-api-sub-flow"/>
+		<ee:transform doc:name="convert-payload-to-json" doc:id="0b5a0e1b-8ba3-4393-9b81-65755915c4d9" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<json-logger:logger doc:name="log-get-inventory-records-sub-flow-end" doc:id="c0353771-f3de-4571-9fd3-7e4bb3715c89" config-ref="json-logger-config" message='#["-----------" ++ upper("log-get-inventory-records-sub-flow-end") ++ "----------"]' tracePoint="END"/>
+	</sub-flow>
+	<sub-flow name="get-inventory-record-sub-flow" doc:id="79d4e7f8-396f-4a1c-8e55-831d886f322d" >
+		<json-logger:logger doc:name="log-get-inventory-record-sub-flow-start" doc:id="dc668ecb-b7e2-4b36-8982-98a024bf24c5" config-ref="json-logger-config" message='#["-----------" ++ upper("log-get-inventory-record-sub-flow-start") ++ "----------"]' />
+		<ee:transform doc:name="prepare-get-inventory-request-variable" doc:id="c6ffb4eb-7534-439c-a65e-5930a6e44d89">
+			<ee:message />
+			<ee:variables>
+				<ee:set-variable variableName="req"><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"method": "GET",
+	"path": "/inventory/" ++ vars.requestParams.uriParams.productId as String default ""
+}]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<flow-ref doc:name="fetch-inventory-record" doc:id="67ed7daa-74ad-48d0-83ba-ca637b1dfbe1" name="admin-process-api-sub-flow" />
+		<ee:transform doc:name="convert-payload-to-json" doc:id="e389dc6d-bbe2-4dcf-9a3b-74300de53622">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<json-logger:logger doc:name="log-get-inventory-record-sub-flow-end" doc:id="2726a62e-2082-4294-9b7f-ef42249f8b33" config-ref="json-logger-config" message='#["-----------" ++ upper("log-get-inventory-record-sub-flow-end") ++ "----------"]' tracePoint="END"/>
+	</sub-flow>
+	<sub-flow name="post-inventory-record-sub-flow" doc:id="485926c4-c594-4241-a61a-b2ac1e25f3b3" >
+		<json-logger:logger doc:name="log-post-inventory-record-sub-flow-start" doc:id="eced9cdd-7994-4a6c-bed0-a96cc4dca0fc" config-ref="json-logger-config" message='#["-----------" ++ upper("log-post-inventory-record-sub-flow-start") ++ "----------"]' />
+		<ee:transform doc:name="prepare-post-inventory-request-variable" doc:id="6139a878-70cb-407e-9582-9a605fdc8174" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+vars.requestParams.payload]]></ee:set-payload>
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="req" ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"method": "POST",
+	"path": "/inventory"
+}]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<flow-ref doc:name="post-inventory-record" doc:id="6ebfac47-7411-4866-b4b0-87a706c26f3e" name="admin-process-api-sub-flow" />
+		<ee:transform doc:name="convert-payload-to-json" doc:id="9cd9ff6c-4ec0-463c-92e4-c525d5120090">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<json-logger:logger doc:name="log-post-inventory-record-sub-flow-end" doc:id="73edfa38-a5aa-4913-bf59-7e9ab5771c66" config-ref="json-logger-config" message='#["-----------" ++ upper("log-post-inventory-records-sub-flow-end") ++ "----------"]' tracePoint="END"/>
+	</sub-flow>
+	<sub-flow name="put-inventory-record-sub-flow" doc:id="52cbba4e-6f34-407c-90a9-44d1ea9df437" >
+		<json-logger:logger doc:name="log-put-inventory-record-sub-flow-start" doc:id="535ecba3-3578-4a4d-92db-35157742b3e8" config-ref="json-logger-config" message='#["-----------" ++ upper("log-put-inventory-records-sub-flow-start") ++ "----------"]' />
+		<ee:transform doc:name="prepare-put-inventory-request-variable" doc:id="fffe09c4-56d5-438b-bc06-bc40740ebb42" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+vars.requestParams.payload
+
+]]></ee:set-payload>
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="req" ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"method": "PUT",
+	"path": "/inventory/" ++ vars.requestParams.uriParams.productId as String default ""
+}]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<flow-ref doc:name="put-inventory-record" doc:id="aa54df1f-65e3-4edb-84aa-1b01570d25dc" name="admin-process-api-sub-flow" />
+		<ee:transform doc:name="convert-payload-to-json" doc:id="74bdc79a-3e72-4f60-9bac-507dac127119">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<json-logger:logger doc:name="log-put-inventory-record-sub-flow-end" doc:id="bd51e7e0-b647-4ca0-b368-be6f317847c7" config-ref="json-logger-config" message='#["-----------" ++ upper("log-put-inventory-records-sub-flow-end") ++ "----------"]' tracePoint="END"/>
+	</sub-flow>
+	<sub-flow name="delete-inventory-record-sub-flow" doc:id="5e6cf77b-a72f-4bae-9952-3c4eb39436c9" >
+		<json-logger:logger doc:name="log-delete-inventory-record-sub-flow-start" doc:id="f9dfd3f9-8c44-4c63-b5bc-07f514b346cb" config-ref="json-logger-config" message='#["-----------" ++ upper("log-delete-inventory-record-sub-flow-start") ++ "----------"]' />
+		<ee:transform doc:name="prepare-get-inventory-request" doc:id="bc3f9a4e-fdc9-47a4-b26e-43514aae613c" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/java
+---
+{
+}]]></ee:set-payload>
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="req" ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"method": "DELETE",
+	"path": "/inventory/" ++ vars.requestParams.uriParams.productId as String default ""
+}]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<flow-ref doc:name="delete-inventory-records" doc:id="972628f6-d353-4c23-ab03-2a9189e1d0dc" name="admin-process-api-sub-flow" />
+		<ee:transform doc:name="convert-payload-to-json" doc:id="75a19432-2514-423d-8692-56bc92513d46">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<json-logger:logger doc:name="log-delete-inventory-record-sub-flow-end" doc:id="af2d2c77-6e58-40cd-bbac-8f4423c8bfff" config-ref="json-logger-config" message='#["-----------" ++ upper("log-delete-inventory-record-sub-flow-end") ++ "----------"]' tracePoint="END"/>
+	</sub-flow>
+</mule>

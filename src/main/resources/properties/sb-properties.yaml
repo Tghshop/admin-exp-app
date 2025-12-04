@@ -1,0 +1,25 @@
+http-requester:
+  proc-admin-api:
+    host: "proc-admin-app-krfigh.5sc6y6-2.usa-e2.cloudhub.io"
+    base-path: "/api/v1"
+    port: "443"
+    timeout: "30000"  
+    client_id: "c1782c37bd124eb8990ab931668fe5a1"
+  proc-order-api:
+    host: "order-prc-app-krfigh.5sc6y6-1.usa-e2.cloudhub.io"
+    base-path: "/api/v1"
+    port: "443"
+    timeout: "30000"
+    client_id: "f0eeb8cfb2bb47f69d49c2370cc3de12"
+
+
+http-listener:
+  port: "8081"
+  read-timeout: "30000"
+  connection-idle-timeout: "40000"
+   
+ 
+ 
+app:
+  name: "proc-admin-app"
+  version: "v1"

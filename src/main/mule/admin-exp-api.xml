@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns:json-logger="http://www.mulesoft.org/schema/mule/json-logger" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd 
+http://www.mulesoft.org/schema/mule/json-logger http://www.mulesoft.org/schema/mule/json-logger/current/mule-json-logger.xsd">
+
+    <flow name="admin-exp-api-main">
+        <http:listener config-ref="admin-exp-api-httpListenerConfig" path="/*">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers><![CDATA[#[vars.outboundHeaders default {}]]]></http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body><![CDATA[#[payload]]]></http:body>
+                <http:headers><![CDATA[#[vars.outboundHeaders default {}]]]></http:headers>
+            </http:error-response>
+        </http:listener>
+        <apikit:router config-ref="admin-exp-api-config" />
+		<error-handler ref="interface-error-handler" />
+    </flow>
+    <flow name="put:\api\v1\inventory\(productId):application\json:admin-exp-api-config">
+		<json-logger:logger doc:name="log-put-admin-inventory-flow-start" doc:id="7646a35a-bbb2-48d4-a6ee-dc1cadb0eb64" config-ref="json-logger-config" message="#[&quot;----------&quot; ++ upper(&quot;log-put-admin-inventory-flow-start&quot;) ++ '----------']"/>
+		<flow-ref doc:name="set-request-params-sub-flow" doc:id="0824d13d-5d8b-4275-9f85-4a9db0368f3c" name="utils-sub-flow" target="requestParams"/>
+		<flow-ref doc:name="put-inventory-record-sub-flow" doc:id="9004b656-f2a6-423a-b021-72f01978644b" name="put-inventory-record-sub-flow"/>
+		<json-logger:logger doc:name="log-put-admin-inventory-flow-end" doc:id="1545c6a0-c2d2-4194-9546-91df78100e27" config-ref="json-logger-config" tracePoint="END" message="#[&quot;----------&quot; ++ upper(&quot;log-put-admin-inventory-flow-end&quot;) ++ '----------']"/>
+    </flow>
+    <flow name="delete:\api\v1\inventory\(productId):admin-exp-api-config">
+		<json-logger:logger doc:name="log-delete-admin-inventory-flow-start" doc:id="6e189b69-88c6-4121-b050-a9798c40c6e7" config-ref="json-logger-config" message="#[&quot;----------&quot; ++ upper(&quot;log-delete-admin-inventory-flow-start&quot;) ++ '----------']" />
+		<flow-ref doc:name="set-request-params-sub-flow" doc:id="bf5bb1b4-ee67-4cbd-8338-cbad181baa41" name="utils-sub-flow" target="requestParams"/>
+		<flow-ref doc:name="delete-inventory-record-sub-flow" doc:id="411620ef-3f2c-4d69-8873-434303ddd0bb" name="delete-inventory-record-sub-flow"/>
+		<json-logger:logger doc:name="log-delete-admin-inventory-flow-end" doc:id="282cb633-fb8e-4d6f-bf99-14257e63a39e" config-ref="json-logger-config" message="#[&quot;----------&quot; ++ upper(&quot;log-delete-admin-inventory-flow-end&quot;) ++ '----------']" tracePoint="END" />
+    </flow>
+    <flow name="patch:\api\v1\orders\(orderId):application\json:admin-exp-api-config">
+		<json-logger:logger doc:name="log-patch-admin-order-by-id-flow-start" doc:id="e1c8b345-0d82-4189-8b30-06d66c3340a2" config-ref="json-logger-config" message="#[&quot;----------&quot; ++ upper(&quot;log-patch-admin-order-by-id-flow-start&quot;) ++ '----------']" />
+		<flow-ref doc:name="set-request-params-sub-flow" doc:id="31e95a45-b68b-4692-9943-5e4591362890" name="utils-sub-flow" target="requestParams"/>
+		<flow-ref doc:name="patch-order-status-sub-flow" doc:id="81de7183-939a-42cf-8311-31b5abbdec98" name="patch-order-status-sub-flow"/>
+		<json-logger:logger doc:name="log-put-admin-order-by-id-flow-end" doc:id="a1a83e3a-c157-4c24-bdc3-08db4aa439ea" config-ref="json-logger-config" message="#[&quot;----------&quot; ++ upper(&quot;log-put-admin-order-by-id-flow-end&quot;) ++ '----------']" tracePoint="END" />
+    </flow>
+    <flow name="patch:\api\v1\transit\(transitId):application\json:admin-exp-api-config">
+		<json-logger:logger doc:name="log-patch-admin-transit-by-id-flow-start" doc:id="fff5a1b5-9195-47b2-8695-c40204595b35" config-ref="json-logger-config" message="#[&quot;----------&quot; ++ upper(&quot;log-patch-admin-transit-by-id-flow-start&quot;) ++ '----------']" />
+		<flow-ref doc:name="set-request-params-sub-flow" doc:id="d1200091-82fd-4edc-aaa5-8443c3e6d8d1" name="utils-sub-flow" target="requestParams"/>
+		<flow-ref doc:name="patch-transit-records-sub-flow" doc:id="bcda9765-2082-4e62-b7e7-654aa35c6fd2" name="patch-transit-records-sub-flow" />
+		<json-logger:logger doc:name="log-put-admin-transit-by-id-flow-end" doc:id="277a661f-dad0-461f-bfec-e001d266100c" config-ref="json-logger-config" message="#[&quot;----------&quot; ++ upper(&quot;log-put-admin-transit-by-id-flow-end&quot;) ++ '----------']" tracePoint="END" />
+    </flow>
+    <flow name="get:\api\v1\inventory:admin-exp-api-config">
+		<json-logger:logger doc:name="log-get-admin-inventory-flow-start" doc:id="3702b615-5378-4826-bbe2-7355e52d4de4" config-ref="json-logger-config" message="#[&quot;----------&quot; ++ upper(&quot;log-get-admin-inventory-flow-start&quot;) ++ '----------']" />
+		<flow-ref doc:name="set-request-params-sub-flow" doc:id="1a1551d3-111c-4dc1-99c2-84d637159373" name="utils-sub-flow" target="requestParams"/>
+		<flow-ref doc:name="get-inventory-records-sub-flow" doc:id="23af3e59-67c3-4b7a-844e-531c41d37969" name="get-inventory-records-sub-flow" />
+		<json-logger:logger doc:name="og-get-admin-inventory-flow-end" doc:id="59f6f796-6f39-4872-8116-dbd3fb3e9300" config-ref="json-logger-config" message="#[&quot;----------&quot; ++ upper(&quot;log-get-admin-inventory-flow-end&quot;) ++ '----------']" tracePoint="END" />
+    </flow>
+    <flow name="get:\api\v1\orders:admin-exp-api-config">
+		<json-logger:logger doc:name="log-get-admin-order-flow-start" doc:id="5d3b103c-8951-48a5-8e9b-812870f25819" config-ref="json-logger-config" message="#[&quot;----------&quot; ++ upper(&quot;log-get-admin-order-flow-start&quot;) ++ '----------']" />
+		<flow-ref doc:name="set-request-params-sub-flow" doc:id="b092bb8a-5605-49e6-b5c3-ff8ac30139cd" name="utils-sub-flow" target="requestParams"/>
+		<flow-ref doc:name="get-placed-order-records-sub-flow" doc:id="595a680b-1361-42a4-9c7a-568ecc70dd94" name="get-placed-order-records-sub-flow" />
+		<json-logger:logger doc:name="log-get-admin-order-flow-end" doc:id="03d0be27-b0f7-4efc-aff3-c54271aae6bc" config-ref="json-logger-config" message="#[&quot;----------&quot; ++ upper(&quot;log-get-admin-order-flow-end&quot;) ++ '----------']" tracePoint="END" />
+    </flow>
+    <flow name="get:\api\v1\transit:admin-exp-api-config">
+		<json-logger:logger doc:name="log-get-admin-transit-flow-start" doc:id="f8cdda26-8ca1-46ac-99ec-18171f1c7bec" config-ref="json-logger-config" message="#[&quot;----------&quot; ++ upper(&quot;log-get-admin-transit-flow-start&quot;) ++ '----------']" />
+		<flow-ref doc:name="set-request-params-sub-flow" doc:id="93873839-2a99-43ff-a60a-0ad0dcd96692" name="utils-sub-flow" target="requestParams"/>
+		<flow-ref doc:name="get-transit-records-sub-flow" doc:id="ea05f1b7-bbc4-4476-8a0d-c0f9702ce700" name="get-transit-records-sub-flow" />
+		<json-logger:logger doc:name="log-get-admin-transit-flow-end" doc:id="797d143a-a527-4594-9e32-e3770ad79448" config-ref="json-logger-config" message="#[&quot;----------&quot; ++ upper(&quot;log-get-admin-transit-flow-end&quot;) ++ '----------']" tracePoint="END" />
+    </flow>
+    <flow name="get:\api\v1\inventory\(productId):admin-exp-api-config">
+		<json-logger:logger doc:name="log-get-admin-inventory-by-id-flow-start" doc:id="04df638d-fffd-4fca-b88d-ceec088c964a" config-ref="json-logger-config" message="#[&quot;----------&quot; ++ upper(&quot;log-get-admin-inventory-by-id-flow-start&quot;) ++ '----------']" />
+		<flow-ref doc:name="set-request-params-sub-flow" doc:id="5e10d4d8-f43c-4290-b76a-2fa0ec25080b" name="utils-sub-flow" target="requestParams"/>
+		<flow-ref doc:name="get-inventory-record-sub-flow" doc:id="148b1b91-56ed-47c2-b353-d69a1df2cea1" name="get-inventory-record-sub-flow" />
+		<json-logger:logger doc:name="log-get-admin-inventory-by-id-flow-end" doc:id="10e19741-45c5-4a3e-a69a-20977d4bccb1" config-ref="json-logger-config" message="#[&quot;----------&quot; ++ upper(&quot;log-get-admin-inventory-by-id-flow-end&quot;) ++ '----------']" tracePoint="END" />
+    </flow>
+    <flow name="post:\api\v1\inventory:application\json:admin-exp-api-config">
+		<json-logger:logger doc:name="log-post-admin-inventory-flow-start" doc:id="531c2b55-4715-4d7b-8681-f75b400ec6ac" config-ref="json-logger-config" message="#[&quot;----------&quot; ++ upper(&quot;log-post-admin-inventory-flow-start&quot;) ++ '----------']" />
+		<flow-ref doc:name="set-request-params-sub-flow" doc:id="a0b51ba7-23b4-4b21-b40f-cbadba5733c2" name="utils-sub-flow" target="requestParams"/>
+		<flow-ref doc:name="get-inventory-record-sub-flow" doc:id="d9915fa1-20f8-41e1-9626-b9628139f0a8" name="post-inventory-record-sub-flow" />
+		<json-logger:logger doc:name="log-post-admin-inventory-flow-end" doc:id="97246e32-ff34-4a50-9393-c5d1840d6c22" config-ref="json-logger-config" message="#[&quot;----------&quot; ++ upper(&quot;log-post-admin-inventory-flow-end&quot;) ++ '----------']" tracePoint="END" />
+    </flow>
+    <flow name="post:\api\v1\transit:application\json:admin-exp-api-config">
+		<json-logger:logger doc:name="log-put-admin-transit-flow-start" doc:id="40f2f180-80a9-41f4-8ac6-1829ec1cf006" config-ref="json-logger-config" message="#[&quot;----------&quot; ++ upper(&quot;log-put-admin-transit-flow-start&quot;) ++ '----------']" />
+		<flow-ref doc:name="set-request-params-sub-flow" doc:id="c479dad3-04f5-4454-9c3f-48efd8324275" name="utils-sub-flow" target="requestParams"/>
+		<flow-ref doc:name="get-inventory-record-sub-flow" doc:id="df1ca84d-e45f-41ed-8a64-a82d068d2bc8" name="post-transit-records-sub-flow" />
+		<json-logger:logger doc:name="log-put-admin-transit-flow-end" doc:id="ed1e7e56-8695-4746-9a37-485c4106acef" config-ref="json-logger-config" message="#[&quot;----------&quot; ++ upper(&quot;log-put-admin-transit-flow-end&quot;) ++ '----------']" tracePoint="END" />
+    </flow>
+</mule>

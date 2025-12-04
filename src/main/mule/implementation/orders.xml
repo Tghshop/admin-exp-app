@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:json-logger="http://www.mulesoft.org/schema/mule/json-logger"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/json-logger http://www.mulesoft.org/schema/mule/json-logger/current/mule-json-logger.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<sub-flow name="get-placed-order-records-sub-flow" doc:id="ce468841-1a22-4619-8147-474f89ec0240">
+		<json-logger:logger doc:name="log-get-placed-order-records-sub-flow-start" doc:id="8fe00955-43fb-4637-aab4-d4cc8fe1e8f9" config-ref="json-logger-config" message='#["-----------" ++ upper("log-get-placed-order-records-sub-flow-start") ++ "----------"]' />
+		<ee:transform doc:name="prepare-get-order-request-variable" doc:id="32ef4db9-0941-4c3e-98ef-d6929f9b2bf8">
+			<ee:message />
+			<ee:variables>
+				<ee:set-variable variableName="req"><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"method": "GET",
+	"path": "/orders"
+}]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<flow-ref doc:name="fetch-placed-order-records" doc:id="e8136978-4a3c-473c-985d-8c5f9405a831" name="order-process-api-sub-flow" />
+		<ee:transform doc:name="convert-payload-to-json" doc:id="5c64951a-ca82-4485-b64f-08896700f0e9" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload filter ((item, index) -> item.orderStatus=="Placed")]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<json-logger:logger doc:name="log-get-placed-order-records-sub-flow-end" doc:id="04170fa8-b784-4b49-afd4-68cbb4baaf23" config-ref="json-logger-config" message='#["-----------" ++ upper("llog-get-placed-order-records-sub-flow-end") ++ "----------"]' tracePoint="END"/>
+	</sub-flow>
+	<sub-flow name="patch-order-status-sub-flow" doc:id="742ec262-a135-4dfb-a97e-ce0bc75368c5" >
+		<json-logger:logger doc:name="log-patch-order-record-sub-flow-start" doc:id="289e372b-c80a-4a08-989e-34ee722c5388" config-ref="json-logger-config" message='#["-----------" ++ upper("log-patch-order-record-sub-flow-start") ++ "----------"]' />
+		<ee:transform doc:name="prepare-patch-order-request-variable" doc:id="21a9d7c4-bc31-4d22-af2b-c77abe16f4b5" >
+			<ee:message />
+			<ee:variables >
+				<ee:set-variable variableName="req" ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"method": "PATCH",
+	"path": "/orders/" ++ vars.requestParams.uriParams.orderId as String default ""
+}]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<flow-ref doc:name="patch-order-record" doc:id="330c40f4-856d-4601-b424-a49048a5b4e0" name="order-process-api-sub-flow" />
+		<ee:transform doc:name="convert-payload-to-json" doc:id="82656a2f-5034-4927-a0c9-2451b89f45c0" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<json-logger:logger doc:name='log-patch-order-record-sub-flow-end' doc:id="1b867175-c50b-4ca5-868a-f839f3804154" config-ref="json-logger-config" message='#["-----------" ++ upper("log-patch-order-record-sub-flow-end") ++ "----------"]' tracePoint="END"/>
+	</sub-flow>
+</mule>
